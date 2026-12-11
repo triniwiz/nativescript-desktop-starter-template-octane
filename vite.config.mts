@@ -1,14 +1,12 @@
 import { defineConfig, mergeConfig } from 'vite';
-import { octaneConfig } from '@nativescript-community/vite-octane';
+import { octaneConfig } from './octane-flavor.mjs';
 import { protect, restore } from './postcss-masonkit.mjs';
 
 export default defineConfig(({ mode }) =>
   mergeConfig(octaneConfig({ mode }), {
     optimizeDeps: {
-      // MasonKit must load as a single instance over the HMR server. If Vite
-      // pre-bundles a subpath (e.g. `/elements`), that copy is routed to the
-      // vendor bundle, where MasonKit is deliberately absent, and its exports
-      // come back undefined.
+      // MasonKit must load as a single instance in dev. A pre-bundled subpath
+      // (e.g. `/elements`) would carry its own copy of MasonKit's modules.
       exclude: [
         '@triniwiz/nativescript-masonkit',
         '@triniwiz/nativescript-masonkit/web',

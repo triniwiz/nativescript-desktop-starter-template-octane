@@ -67,6 +67,8 @@ declares support for Linux, so a plain `npm install` stops with `EBADPLATFORM`.
 | `src/components/Playground.tsx` | Flexbox and Grid examples. |
 | `types/jsx-runtime.d.ts` | JSX typings: MasonKit's elements plus core NativeScript's. `tsconfig.json` points `jsxImportSource` at it. |
 | `patches/` | Lets Octane's NativeScript driver put children and text into MasonKit views. `npm install` applies it (see [Temporary workarounds](#temporary-workarounds)). |
+| `vite.config.mts` | Vite config: the Octane flavor, plus the MasonKit and PostCSS settings. |
+| `octane-flavor.mjs` | Registers the Octane flavor with `@nativescript/vite` and adds Octane's compiler (see [Temporary workarounds](#temporary-workarounds)). |
 | `postcss-masonkit.mjs` | Keeps the Tailwind layout utilities (`flex`, `grid`, `gap-*`, `max-w-*`, `absolute`, ...) that NativeScript's Tailwind plugin would otherwise remove. |
 
 ## Tips
@@ -121,6 +123,15 @@ declares support for Linux, so a plain `npm install` stops with `EBADPLATFORM`.
 
 These can be removed once the fixes are released:
 
+- `octane-flavor.mjs` stands in for
+  [`@nativescript-community/vite-octane`](https://github.com/nativescript-community/octane),
+  which doesn't support the current `@nativescript/vite` yet. It registers the
+  `octane` flavor with `registerFrameworkFlavor`, wraps `baseConfig` and adds
+  `@octanejs/vite-plugin` with the NativeScript renderer. HMR goes through
+  Vite's standard protocol: Octane's compiler makes each component module
+  self-accepting, so component edits apply in place, and an edit that reaches
+  `src/app.ts` reloads the app. Once vite-octane supports the new API, install
+  it and import `octaneConfig` from it in `vite.config.mts` instead.
 - `octane` and `@octanejs/vite-plugin` are pinned to `0.2.11` and `0.1.52`,
   the pair `@nativescript-community/octane` is built and tested against.
   Octane's newer releases haven't been verified with it yet. `octane` needs
@@ -131,13 +142,13 @@ These can be removed once the fixes are released:
   (`LayoutBase`) and only puts text into core text views (`TextBase`).
   MasonKit's views are neither, so the patch lets the driver treat them the
   same way. It edits the installed file rather than transforming it in Vite
-  because during HMR the driver loads from the dev vendor bundle, which
-  Vite plugins don't reach. `@nativescript-community/octane` is pinned to
-  the exact version the patch is for.
+  because Vite's dependency pre-bundling doesn't run app plugins.
+  `@nativescript-community/octane` is pinned to the exact version the patch
+  is for.
 - `@nativescript/core` and `@nativescript/vite` are installed through pkg.pr.new from
-  [NativeScript/NativeScript#11620](https://github.com/NativeScript/NativeScript/pull/11620),
-  which is the `feat/linux` branch. It builds on `feat/windows`, which includes
-  percentage sizes inside MasonKit layouts.
+  [NativeScript/NativeScript#11730](https://github.com/NativeScript/NativeScript/pull/11730),
+  which is the `feat/xbox` branch. It builds on `feat/linux` and `feat/windows`;
+  `feat/windows` includes percentage sizes inside MasonKit layouts.
 - `@nativescript/windows` is pinned to an exact beta, because a caret range
   would pick up newer betas before they're tested with this template.
 - `@nativescript/linux` is pinned to an exact alpha.
